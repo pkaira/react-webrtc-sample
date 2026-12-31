@@ -1,6 +1,5 @@
 import { useState, useContext } from "react"
 import { 
-    Container, 
     Stack,
     Box
     } from "@mui/system"
@@ -64,7 +63,7 @@ export const Header = () =>{
     return (
         <Box sx={{ p:3 }}>
             <FormGroup>
-                <Stack direction="row" gap={2}>
+                <Stack direction="row" sx={{ gap: 2 }}>
                     <Box sx={{ width: 250, border:1, borderRadius:1, p:2 }}>
                         <Stack>
                             <FormControlLabel control={<Switch checked={publishVideo} onChange={videoToggle}/>}

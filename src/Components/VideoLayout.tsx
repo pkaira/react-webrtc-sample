@@ -3,13 +3,10 @@ import Box from '@mui/material/Box'
 import { VideoContainer } from "./VideoContainer"
 import { AppContext } from "../Classes/AppContext"
 import { Container, Stack } from "@mui/system"
-import IPublisher from "../Interfaces/IPublisher"
-import { IMediaStream } from "../Interfaces/IMediaStream"
 
 export const VideoLayout = () => {
     const {
         localMediaStreams, 
-        remoteResolutionClass,
         remoteMediaStreams
     } = useContext(AppContext)
     
