@@ -136,7 +136,7 @@ test('sends each selected camera once a call connects', async () => {
   fireEvent.click(screen.getByRole('option', { name: 'Side camera' }))
 
   const connection: Record<string, () => void> = {}
-  peer.connect.mockReturnValue({ on: (event: string, handler: () => void) => { connection[event] = handler } })
+  peer.connect.mockReturnValue({ on: (event: string, handler: () => void) => { connection[event] = handler }, send: vi.fn() })
   fireEvent.change(screen.getByLabelText('Call Peer'), { target: { value: '1234' } })
   fireEvent.click(screen.getByRole('button', { name: 'Call' }))
   await act(async () => connection.open())
@@ -155,4 +155,27 @@ test('keeps a removed camera removed when its device list arrives late', async (
 
   await act(async () => finishListing(devices as MediaDeviceInfo[]))
   expect(screen.queryByLabelText('Video Camera 2')).toBeNull()
+})
+
+test('can still receive audio and video when the caller has no working camera', async () => {
+  const reserved: string[] = []
+  const createOffer = vi.fn().mockResolvedValue({})
+  vi.stubGlobal('RTCPeerConnection', class {
+    createOffer = createOffer
+    getTransceivers = () => []
+    addTransceiver = (kind: string) => reserved.push(kind)
+    createDataChannel = () => ({})
+    setLocalDescription = async () => {}
+  })
+  await renderApp()
+  const [peer] = peers
+  const connection: Record<string, () => void> = {}
+  peer.connect.mockReturnValue({ on: (event: string, handler: () => void) => { connection[event] = handler }, send: vi.fn() })
+  act(() => peer.handlers.open(peer.id))
+  fireEvent.change(screen.getByLabelText('Call Peer'), { target: { value: '1234' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Call' }))
+  await act(async () => connection.open())
+
+  await waitFor(() => expect(createOffer).toHaveBeenCalledTimes(1))
+  expect(reserved).toEqual(['audio', 'video', 'video', 'video', 'video'])
 })

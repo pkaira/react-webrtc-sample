@@ -186,7 +186,8 @@ export class PeerConnection {
     createOffer()
     {
         this.startDataChannel()
-        this.reserveRemoteCameras()
+        this.reserveRemoteMedia('audio', 1)
+        this.reserveRemoteMedia('video', MAX_CAMERAS)
         this.rtcConn?.createOffer()
             .then((offer) => this.rtcConn?.setLocalDescription(offer))
             .then( () => {
@@ -204,12 +205,12 @@ export class PeerConnection {
             .catch((reason) => console.error(reason))
     }
 
-    /** An answer cannot add media sections, so the offer reserves one for every camera the other side may send. */
-    reserveRemoteCameras()
+    /** An answer cannot add media sections, so the offer reserves one for everything the other side may send. */
+    reserveRemoteMedia(kind:'audio'|'video', count:number)
     {
-        const cameras = this.rtcConn?.getTransceivers().filter(t => t.receiver.track.kind === 'video').length ?? 0
-        for(let i = cameras; i < MAX_CAMERAS; i++)
-            this.rtcConn?.addTransceiver('video', { direction: 'recvonly' })
+        const existing = this.rtcConn?.getTransceivers().filter(t => t.receiver.track.kind === kind).length ?? 0
+        for(let i = existing; i < count; i++)
+            this.rtcConn?.addTransceiver(kind, { direction: 'recvonly' })
     }
 
     createAnswer()
