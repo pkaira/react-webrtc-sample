@@ -72,3 +72,37 @@ test('shows the short peer id and calls the full id of the peer entered', async 
   await act(async () => fireEvent.click(callButton))
   expect(peer.connect).toHaveBeenCalledWith(`1234-${suffix}`)
 })
+
+test('removes a camera selector as soon as Remove is clicked', async () => {
+  await renderApp()
+  fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+  expect(await screen.findByLabelText('Video Camera 2')).toBeTruthy()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+  expect(screen.queryByLabelText('Video Camera 2')).toBeNull()
+  expect(screen.getByLabelText('Video Camera 1')).toBeTruthy()
+})
+
+test('shows every received chat message as soon as it arrives', async () => {
+  const connections: { ondatachannel?: (event: unknown) => void }[] = []
+  vi.stubGlobal('RTCPeerConnection', class {
+    ondatachannel?: (event: unknown) => void
+    constructor() {
+      connections.push(this)
+    }
+  })
+  await renderApp()
+  const [peer] = peers
+  await act(async () => {
+    peer.handlers.open(peer.id)
+    peer.handlers.connection({ on: vi.fn() })
+  })
+  const channel: { label: string; onmessage?: (event: unknown) => void } = { label: 'send-1234' }
+  connections[0].ondatachannel?.({ channel })
+
+  act(() => channel.onmessage?.({ data: 'first' }))
+  expect(screen.getByDisplayValue('first')).toBeTruthy()
+  act(() => channel.onmessage?.({ data: 'second' }))
+  expect(screen.getByDisplayValue('first')).toBeTruthy()
+  expect(screen.getByDisplayValue('second')).toBeTruthy()
+})

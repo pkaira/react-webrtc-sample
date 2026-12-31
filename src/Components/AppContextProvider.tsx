@@ -69,8 +69,7 @@ export const AppContextProvider = ({children}: {children: React.ReactNode}) => {
             message:msg, 
             src: src
         }
-        incomingMessages.push(newRecord)
-        setIncomingMessages(incomingMessages)
+        setIncomingMessages(messages => [...messages, newRecord])
     }
 
     const initLocalStreams = () => {
@@ -96,8 +95,7 @@ export const AppContextProvider = ({children}: {children: React.ReactNode}) => {
     }
 
     const removePublishers = () => {
-        publishers.pop()
-        setPublishers(publishers)
+        setPublishers(publishers.slice(0, -1))
     }
 
     const updatePublishers = (newPublisher:IPublisher[]) => {
