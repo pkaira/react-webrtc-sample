@@ -121,7 +121,7 @@ export class DeviceSelector extends Component<DeviceSelectorProps> {
 
     private handleDeviceChange = (event:SelectChangeEvent) => {
         this.setState({ deviceId: event.target.value})
-        this.props.onDeviceSelectChange(this.props.id, this.state.deviceId)
+        this.props.onDeviceSelectChange(this.props.id, event.target.value)
     }
 
     private handleResolutionChange = (event:SelectChangeEvent) => {

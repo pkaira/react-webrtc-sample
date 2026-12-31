@@ -104,7 +104,6 @@ export const initLocalStream = async (publisher:IPublisher):Promise<IMediaStream
     const strm = await getLocalStream(publisher)
     if(strm)
     {
-        publisher.streamId = strm.id
         /*const videoElement = document.createElement("video")
         videoElement.autoplay = true
         videoElement.playsInline = true

@@ -27,5 +27,5 @@ export interface IAppContext {
 
     addPublishers: () => void
     removePublishers: () => void
-    updatePublishers: (publishers:IPublisher[]) => void
+    updatePublishers: (update:(current:IPublisher[]) => IPublisher[]) => void
 }

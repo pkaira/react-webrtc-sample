@@ -1,13 +1,14 @@
 import { SignalingConnection } from "./Siganling"
 import { ISignalingMessage, MSG_TYPE } from "../Interfaces/ISignalingMessage"
 import { IMediaStream } from "../Interfaces/IMediaStream"
+import { MAX_CAMERAS } from "./SharedEnums"
 import watchRTC from "@testrtc/watchrtc-sdk"
 
 type PeerConnectionProp = {
     appendStream: (newStream:IMediaStream) => void
-    removeStream: (removeId:string) => void
+    clearRemoteStreams: () => void
     setPeerId: (peerId:string|undefined) => void
-    initLocalStreams: () => void
+    initLocalStreams: () => Promise<IMediaStream[]>
     recvMessage: (msg:string, src:string) => void
 }
 
@@ -137,8 +138,13 @@ export class PeerConnection {
 
     handleConnection = (data:string) => {
         this.startConnection()
-        this.props.initLocalStreams()
+        this.props.clearRemoteStreams()
         this.waitingForLocalStream = true
+        const rtcConn = this.rtcConn
+        this.props.initLocalStreams().then((localStreams) => {
+            if(this.rtcConn === rtcConn)
+                this.initStreams(localStreams)
+        })
         if(data=='outgoing') {
             this.connState='creating-offer'
         } else if(data=='incoming') {
@@ -173,22 +179,21 @@ export class PeerConnection {
     }
 
     handleTracks = ( event:RTCTrackEvent ) => {
+        const trk = event.track
         event.streams.forEach(stream => {
-            stream.getTracks().forEach(trk => {
-                if(trk.kind==='video') {
-                    /*let videoElement = document.createElement("video")
-                    videoElement.autoplay = true
-                    videoElement.playsInline = true
-                    videoElement.muted=true
-                    videoElement.srcObject = stream*/
-                    const remoteStream:IMediaStream = {
-                        videoStream: stream,
-                        isAudioAvailable: false,
-                        id: trk.id
-                    } 
-                    this.props.appendStream(remoteStream)
-                }
-            });
+            if(trk.kind==='video') {
+                /*let videoElement = document.createElement("video")
+                videoElement.autoplay = true
+                videoElement.playsInline = true
+                videoElement.muted=true
+                videoElement.srcObject = stream*/
+                const remoteStream:IMediaStream = {
+                    videoStream: stream,
+                    isAudioAvailable: false,
+                    id: trk.id
+                } 
+                this.props.appendStream(remoteStream)
+            }
             stream.onremovetrack = (ev) => {
                 console.log(ev);
             };                
@@ -202,6 +207,7 @@ export class PeerConnection {
     createOffer()
     {
         this.startDataChannel()
+        this.reserveRemoteCameras()
         this.rtcConn?.createOffer()
             .then((offer) => this.rtcConn?.setLocalDescription(offer))
             .then( () => {
@@ -217,6 +223,14 @@ export class PeerConnection {
                 this.connState = 'waiting-answer'
             } )
             .catch((reason) => console.error(reason))
+    }
+
+    /** An answer cannot add media sections, so the offer reserves one for every camera the other side may send. */
+    reserveRemoteCameras()
+    {
+        const cameras = this.rtcConn?.getTransceivers().filter(t => t.receiver.track.kind === 'video').length ?? 0
+        for(let i = cameras; i < MAX_CAMERAS; i++)
+            this.rtcConn?.addTransceiver('video', { direction: 'recvonly' })
     }
 
     createAnswer()
