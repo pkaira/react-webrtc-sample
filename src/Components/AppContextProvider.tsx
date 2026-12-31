@@ -7,7 +7,6 @@ import { ResolutionClass } from '../Classes/SharedEnums'
 import { IMediaStream } from '../Interfaces/IMediaStream'
 import { IMessageRecord } from '../Interfaces/IMessageRecord'
 import IPublisher from '../Interfaces/IPublisher'
-import uuid from 'react-uuid'
 import watchRTC from "@testrtc/watchrtc-sdk"
 
 let peerCon:PeerConnection|null = null
@@ -66,7 +65,7 @@ export const AppContextProvider = ({children}: {children: React.ReactNode}) => {
 
     const addRecvDataMessage = (msg:string, src:string) => {
         const newRecord:IMessageRecord = {
-            id:uuid(), 
+            id:crypto.randomUUID(), 
             message:msg, 
             src: src
         }

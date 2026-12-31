@@ -30,7 +30,7 @@ export const VideoContainer = (props:Props) => {
     //render() {
         return (
             <>
-                <Box p={2}>
+                <Box sx={{ p: 2 }}>
                     <video autoPlay playsInline muted={props.isLocal  || !props.isAudioAvailable}
                     ref={videoElement} className={ props.isLocal ? 'qhd-res' : remoteResolutionClass}/>
                 </Box>

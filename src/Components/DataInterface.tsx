@@ -2,8 +2,6 @@ import { useContext, useState } from "react"
 import { Box, Button, TextField } from "@mui/material"
 import { Stack } from "@mui/system"
 import { AppContext } from "../Classes/AppContext"
-import { MessageCard } from "./MessageCard"
-import Grid2 from "@mui/material/Unstable_Grid2/Grid2"
 
 export const DataInterface = () => {
     const {
@@ -14,17 +12,17 @@ export const DataInterface = () => {
     const [outMessage, setOutMessage] = useState<string>('')
 
     return (
-        <Stack direction="row" gap={1}>
-            <Box style={{height: '20vh', overflow:'auto'}} flexGrow={1}>
-                <Stack gap={1} flexGrow={1}>
+        <Stack direction="row" sx={{ gap: 1 }}>
+            <Box sx={{ height: '20vh', overflow: 'auto', flexGrow: 1 }}>
+                <Stack sx={{ gap: 1, flexGrow: 1 }}>
                     {incomingMessages.map((record) => 
                         <TextField
                             id={record.id}
                             key={record.id}
                             multiline
                             focused
-                            InputProps={{
-                                readOnly: true
+                            slotProps={{
+                                input: { readOnly: true }
                             }}
                             label={record.src}
                             value={record.message}

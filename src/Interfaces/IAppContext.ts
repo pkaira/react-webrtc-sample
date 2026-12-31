@@ -2,7 +2,6 @@ import { IMediaStream } from "./IMediaStream"
 
 import { ResolutionClass }  from "../Classes/SharedEnums"
 import IPublisher from "./IPublisher"
-import { PeerConnection } from "../Classes/PeerConnection"
 import { IMessageRecord } from "./IMessageRecord"
 
 export interface IAppContext {

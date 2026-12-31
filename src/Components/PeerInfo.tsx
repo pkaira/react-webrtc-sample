@@ -1,8 +1,8 @@
 import { Button, TextField } from "@mui/material"
-import { Box, Stack } from "@mui/system"
+import { Stack } from "@mui/system"
 import { useState, useContext } from "react"
 import { AppContext } from "../Classes/AppContext"
-import Snackbar, {SnackbarOrigin} from '@mui/material/Snackbar';
+import Snackbar from '@mui/material/Snackbar';
 
 export const PeerInfo = () => {
     const [callPeerId, setCallPeerId] = useState<string>('')
@@ -10,7 +10,6 @@ export const PeerInfo = () => {
 
     const {
         myPeerId,
-        setPeerId,
         callPeer
         } = useContext(AppContext)
 

@@ -1,10 +1,6 @@
 import { SignalingConnection } from "./Siganling"
 import { ISignalingMessage, MSG_TYPE } from "../Interfaces/ISignalingMessage"
 import { IMediaStream } from "../Interfaces/IMediaStream"
-import { useContext } from "react"
-import { AppContext } from "../Classes/AppContext"
-import { initLocalStream } from "./Helper"
-import IPublisher from "../Interfaces/IPublisher"
 import watchRTC from "@testrtc/watchrtc-sdk"
 
 type PeerConnectionProp = {

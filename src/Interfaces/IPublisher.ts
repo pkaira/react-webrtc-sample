@@ -1,4 +1,3 @@
-import { Stream } from "stream"
 import { ResolutionClass } from "../Classes/SharedEnums"
 
 export default interface IPublisher {
