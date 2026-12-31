@@ -31,29 +31,8 @@ export class PeerConnection {
             this.handleConnection,
             this.props.setPeerId
         )
-        /*fetch('https://pcuvfqpavqwz5jfsdnb5bdsige0akonw.lambda-url.us-west-2.on.aws/')
-            .then(res => res.json())
-            .then((params) => {
-                this.connConfig = {
-                    iceServers: [
-                        { 
-                            urls: params.turn_uri, 
-                            username: params.username,
-                            credential: params.password
-                        }
-                    ],
-                    iceTransportPolicy: 'all'
-                };
-            })*/
         this.connConfig = {
-            iceServers: [
-                { 
-                    urls: "turn:turn6.udp.intouchconnect.net:35001?transport=udp", 
-                    username: "1734024600:XspAybYjVVWEIi0",
-                    credential: "iJAbhNbBEYsZ3f3F/IpRkHxzLnM="
-                }
-            ],
-            iceTransportPolicy: 'relay'
+            iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
         };
     }
 
