@@ -10,7 +10,7 @@ A browser-to-browser video call demo built with React, TypeScript and Vite.
 
 ## Configuration
 
-Calls are relay-only (`iceTransportPolicy: 'relay'` in `src/Classes/PeerConnection.ts`), so they need a TURN server with valid credentials to connect.
+Calls connect directly between the two browsers, using a public STUN server to find each side's address (`src/Classes/PeerConnection.ts`). Some restrictive networks block direct connections; supporting those needs a TURN server added to `iceServers`.
 
 ## Scripts
 

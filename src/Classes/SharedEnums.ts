@@ -1,3 +1,5 @@
+export const MAX_CAMERAS = 4
+
 export enum ResolutionClass {
     FHD = 'fhd-res',
     HD = 'hd-res',

@@ -9,7 +9,7 @@ import {
     FormControlLabel, 
     Switch } from "@mui/material"
 import IPublisher from "../Interfaces/IPublisher"
-import { ResolutionClass } from "../Classes/SharedEnums"
+import { MAX_CAMERAS, ResolutionClass } from "../Classes/SharedEnums"
 import { DeviceSelector } from "./DeviceSelector"
 import { AppContext } from "../Classes/AppContext"
 
@@ -28,24 +28,19 @@ export const Header = () =>{
 
     const updatePublisherDevice = (id:string, deviceId:string) => {
         if(id==='audio-input-device') {
-            publishers[0].audioDeviceId = deviceId
+            updatePublishers(current => current.map((publisher, index) =>
+                index === 0 ? { ...publisher, audioDeviceId: deviceId } : publisher))
         } else if(id==='audio-output-device') {
             // nothing to do
         } else {
-            publishers.map((publisher:IPublisher) => {
-                if(publisher.streamId == id)
-                    publisher.deviceId = deviceId
-            })
+            updatePublishers(current => current.map(publisher =>
+                publisher.streamId === id ? { ...publisher, deviceId } : publisher))
         }
-        updatePublishers(publishers)
     }
 
     const updatePublisherResolution = (id:string, resolution:ResolutionClass) => {
-        publishers.map((publisher:IPublisher) => {
-            if(publisher.streamId == id)
-                publisher.resolution = resolution
-        })
-        updatePublishers(publishers)
+        updatePublishers(current => current.map(publisher =>
+            publisher.streamId === id ? { ...publisher, resolution } : publisher))
     }
 
     const videoToggle = (event:any) => {
@@ -72,7 +67,7 @@ export const Header = () =>{
                             <Box>
                                 <Stack direction="row">
                                     <Button variant="outlined" size="small"
-                                        disabled={publishers.length==4 ? true : false} onClick={addPublishers}>
+                                        disabled={publishers.length==MAX_CAMERAS ? true : false} onClick={addPublishers}>
                                         Add
                                     </Button>
                                     <Button variant="outlined" color="error" size="small"

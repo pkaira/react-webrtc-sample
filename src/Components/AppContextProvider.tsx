@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { AppContext } from '../Classes/AppContext'
 import { initLocalStream } from '../Classes/Helper'
 import { PeerConnection } from '../Classes/PeerConnection'
@@ -27,6 +27,7 @@ export const AppContextProvider = ({children}: {children: React.ReactNode}) => {
         audioEnabled: true,
         audioDeviceId: ''
     }])
+    const publishersRef = useRef(publishers)
 
     const setPeerId = (newPeerId:string|undefined) => {
         setMyPeerId(newPeerId)
@@ -35,13 +36,16 @@ export const AppContextProvider = ({children}: {children: React.ReactNode}) => {
     const callPeer = (peerId:string) => {
         if(peerCon)
         {
-            initLocalStreams()
             peerCon.connectToPeer(peerId)
         }
     }
 
     const appendStream = (newStream:IMediaStream) => {
-        setRemoteMediaStreams([...remoteMediaStreams, newStream])
+        setRemoteMediaStreams(streams => [...streams, newStream])
+    }
+
+    const clearRemoteStreams = () => {
+        setRemoteMediaStreams([])
     }
 
     const removeStream = (removeId:string ='') => {
@@ -69,20 +73,15 @@ export const AppContextProvider = ({children}: {children: React.ReactNode}) => {
             message:msg, 
             src: src
         }
-        incomingMessages.push(newRecord)
-        setIncomingMessages(incomingMessages)
+        setIncomingMessages(messages => [...messages, newRecord])
     }
 
-    const initLocalStreams = () => {
-        publishers.map(publisher => {
-            initLocalStream(publisher).then(
-                mStream => {
-                    if(mStream)
-                        setLocalMediaStreams([...localMediaStreams, mStream])
-                }
-            )
-        })
-    } 
+    const initLocalStreams = async () => {
+        const opened = await Promise.all(publishersRef.current.map(initLocalStream))
+        const streams = opened.filter(stream => stream !== null)
+        setLocalMediaStreams(streams)
+        return streams
+    }
 
     const addPublishers = () => {
         const newPublisher:IPublisher = {
@@ -96,12 +95,11 @@ export const AppContextProvider = ({children}: {children: React.ReactNode}) => {
     }
 
     const removePublishers = () => {
-        publishers.pop()
-        setPublishers(publishers)
+        setPublishers(current => current.slice(0, -1))
     }
 
-    const updatePublishers = (newPublisher:IPublisher[]) => {
-        setPublishers(newPublisher)
+    const updatePublishers = (update:(current:IPublisher[]) => IPublisher[]) => {
+        setPublishers(update)
     }
 
     const changeRemoteResolutionClass = (newResolution:ResolutionClass) => {
@@ -113,20 +111,16 @@ export const AppContextProvider = ({children}: {children: React.ReactNode}) => {
     })
 
     useEffect(()=>{
+        publishersRef.current = publishers
         if(!peerCon)
         {
             peerCon = new PeerConnection({
                 appendStream:appendStream,
-                removeStream:removeStream,
+                clearRemoteStreams:clearRemoteStreams,
                 setPeerId:setPeerId,
                 initLocalStreams: initLocalStreams,
                 recvMessage: addRecvDataMessage
             })
-        }
-
-        if(peerCon.waitingForLocalStream && localMediaStreams.length === publishers.length)
-        {
-            peerCon.initStreams(localMediaStreams)
         }
     }) 
     

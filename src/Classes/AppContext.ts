@@ -20,5 +20,5 @@ export const AppContext = createContext<IAppContext>({
     callPeer: (peerId:string) => {},
     sendDataMessage: (msg:string) => {},
     addRecvDataMessage: (msg:string, src:string) => {},
-    updatePublishers: (publishers:IPublisher[]) => {}
+    updatePublishers: (update:(current:IPublisher[]) => IPublisher[]) => {}
 })

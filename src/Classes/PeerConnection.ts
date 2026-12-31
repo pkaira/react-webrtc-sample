@@ -1,13 +1,14 @@
 import { SignalingConnection } from "./Siganling"
 import { ISignalingMessage, MSG_TYPE } from "../Interfaces/ISignalingMessage"
 import { IMediaStream } from "../Interfaces/IMediaStream"
+import { MAX_CAMERAS } from "./SharedEnums"
 import watchRTC from "@testrtc/watchrtc-sdk"
 
 type PeerConnectionProp = {
     appendStream: (newStream:IMediaStream) => void
-    removeStream: (removeId:string) => void
+    clearRemoteStreams: () => void
     setPeerId: (peerId:string|undefined) => void
-    initLocalStreams: () => void
+    initLocalStreams: () => Promise<IMediaStream[]>
     recvMessage: (msg:string, src:string) => void
 }
 
@@ -30,29 +31,8 @@ export class PeerConnection {
             this.handleConnection,
             this.props.setPeerId
         )
-        /*fetch('https://pcuvfqpavqwz5jfsdnb5bdsige0akonw.lambda-url.us-west-2.on.aws/')
-            .then(res => res.json())
-            .then((params) => {
-                this.connConfig = {
-                    iceServers: [
-                        { 
-                            urls: params.turn_uri, 
-                            username: params.username,
-                            credential: params.password
-                        }
-                    ],
-                    iceTransportPolicy: 'all'
-                };
-            })*/
         this.connConfig = {
-            iceServers: [
-                { 
-                    urls: "turn:turn6.udp.intouchconnect.net:35001?transport=udp", 
-                    username: "1734024600:XspAybYjVVWEIi0",
-                    credential: "iJAbhNbBEYsZ3f3F/IpRkHxzLnM="
-                }
-            ],
-            iceTransportPolicy: 'relay'
+            iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
         };
     }
 
@@ -137,8 +117,13 @@ export class PeerConnection {
 
     handleConnection = (data:string) => {
         this.startConnection()
-        this.props.initLocalStreams()
+        this.props.clearRemoteStreams()
         this.waitingForLocalStream = true
+        const rtcConn = this.rtcConn
+        this.props.initLocalStreams().then((localStreams) => {
+            if(this.rtcConn === rtcConn)
+                this.initStreams(localStreams)
+        })
         if(data=='outgoing') {
             this.connState='creating-offer'
         } else if(data=='incoming') {
@@ -173,22 +158,21 @@ export class PeerConnection {
     }
 
     handleTracks = ( event:RTCTrackEvent ) => {
+        const trk = event.track
         event.streams.forEach(stream => {
-            stream.getTracks().forEach(trk => {
-                if(trk.kind==='video') {
-                    /*let videoElement = document.createElement("video")
-                    videoElement.autoplay = true
-                    videoElement.playsInline = true
-                    videoElement.muted=true
-                    videoElement.srcObject = stream*/
-                    const remoteStream:IMediaStream = {
-                        videoStream: stream,
-                        isAudioAvailable: false,
-                        id: trk.id
-                    } 
-                    this.props.appendStream(remoteStream)
-                }
-            });
+            if(trk.kind==='video') {
+                /*let videoElement = document.createElement("video")
+                videoElement.autoplay = true
+                videoElement.playsInline = true
+                videoElement.muted=true
+                videoElement.srcObject = stream*/
+                const remoteStream:IMediaStream = {
+                    videoStream: stream,
+                    isAudioAvailable: false,
+                    id: trk.id
+                } 
+                this.props.appendStream(remoteStream)
+            }
             stream.onremovetrack = (ev) => {
                 console.log(ev);
             };                
@@ -202,6 +186,8 @@ export class PeerConnection {
     createOffer()
     {
         this.startDataChannel()
+        this.reserveRemoteMedia('audio', 1)
+        this.reserveRemoteMedia('video', MAX_CAMERAS)
         this.rtcConn?.createOffer()
             .then((offer) => this.rtcConn?.setLocalDescription(offer))
             .then( () => {
@@ -217,6 +203,14 @@ export class PeerConnection {
                 this.connState = 'waiting-answer'
             } )
             .catch((reason) => console.error(reason))
+    }
+
+    /** An answer cannot add media sections, so the offer reserves one for everything the other side may send. */
+    reserveRemoteMedia(kind:'audio'|'video', count:number)
+    {
+        const existing = this.rtcConn?.getTransceivers().filter(t => t.receiver.track.kind === kind).length ?? 0
+        for(let i = existing; i < count; i++)
+            this.rtcConn?.addTransceiver(kind, { direction: 'recvonly' })
     }
 
     createAnswer()
